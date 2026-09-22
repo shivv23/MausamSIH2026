@@ -8,7 +8,7 @@ import type { LinkingOptions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import NetInfo from '@react-native-community/netinfo';
 import type { Activity, Card, Lang, LiveWeather, ScenarioKey, UserProfile, Provider } from './src/engine';
-import { buildHomepage, CITIES, DEMO_USERS, applyBehaviorSignal } from './src/engine';
+import { buildHomepage, cityByKey, DEMO_USERS, applyBehaviorSignal } from './src/engine';
 import { t } from './src/i18n';
 import { fetchLiveWeather, staleLiveWeather } from './src/live';
 import type { DisasterAlertWithPolygon } from './src/types';
@@ -35,6 +35,7 @@ import {
   clearOfflineCache,
 } from './src/services/offlineCache';
 import { registerBackgroundSync, unregisterBackgroundSync } from './src/services/backgroundSync';
+import { loadRuntimeCities } from './src/geocode';
 import { checkForUpdates } from './src/services/updates';
 import { getAuthToken, getSyncServer, pullProfile, pushProfile, registerPushToken, setAuthToken, subscribeSessionExpired } from './src/services/profileSync';
 import { kvGetJson, kvRemove, kvSetJson } from './src/services/db';
@@ -97,7 +98,7 @@ export default function App() {
   };
 
   const refreshLive = async (cityKey: string, force = false) => {
-    const city = CITIES.find((c) => c.key === cityKey);
+    const city = cityByKey(cityKey);
     if (!city) return;
     setLiveBusy(true);
     setLiveError(false);
@@ -140,6 +141,9 @@ export default function App() {
         // 1. Register push notification permissions & channels (fire-and-forget;
         //    never blocks first paint, and no-ops on web where push is unsupported)
         void registerForPushNotificationsAsync();
+
+        // 0. Hydrate runtime (live-geocoded) cities before any homepage build
+        await loadRuntimeCities();
 
         // 2. Load stored profile & lang from the local SQLite data layer
         const [storedProfile, rawLang, meta] = await Promise.all([

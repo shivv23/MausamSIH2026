@@ -29,6 +29,42 @@ ANCHORS = {
     "bengaluru": GeoPoint(lat=12.9716, lon=77.5946, name="Bengaluru", district="Bengaluru Urban", state="Karnataka"),
 }
 
+_EXTRA_ANCHORS = {
+    "patna": (25.5941, 85.1376, "Patna", "Patna", "Bihar"),
+    "lucknow": (26.8467, 80.9462, "Lucknow", "Lucknow", "Uttar Pradesh"),
+    "jaipur": (26.9124, 75.7873, "Jaipur", "Jaipur", "Rajasthan"),
+    "hyderabad": (17.3850, 78.4867, "Hyderabad", "Hyderabad", "Telangana"),
+    "ahmedabad": (23.0225, 72.5714, "Ahmedabad", "Ahmedabad", "Gujarat"),
+    "surat": (21.1702, 72.8311, "Surat", "Surat", "Gujarat"),
+    "bhopal": (23.2599, 77.4126, "Bhopal", "Bhopal", "Madhya Pradesh"),
+    "indore": (22.7196, 75.8577, "Indore", "Indore", "Madhya Pradesh"),
+    "nagpur": (21.1458, 79.0882, "Nagpur", "Nagpur", "Maharashtra"),
+    "guwahati": (26.1445, 91.7362, "Guwahati", "Kamrup", "Assam"),
+    "ranchi": (23.3441, 85.3096, "Ranchi", "Ranchi", "Jharkhand"),
+    "bhubaneswar": (20.2961, 85.8245, "Bhubaneswar", "Khordha", "Odisha"),
+    "trivandrum": (8.5241, 76.9366, "Thiruvananthapuram", "Thiruvananthapuram", "Kerala"),
+    "visakhapatnam": (17.6868, 83.2185, "Visakhapatnam", "Visakhapatnam", "Andhra Pradesh"),
+    "varanasi": (25.3176, 82.9739, "Varanasi", "Varanasi", "Uttar Pradesh"),
+    "agra": (27.1767, 78.0081, "Agra", "Agra", "Uttar Pradesh"),
+    "kanpur": (26.4499, 80.3319, "Kanpur", "Kanpur", "Uttar Pradesh"),
+    "coimbatore": (11.0168, 76.9558, "Coimbatore", "Coimbatore", "Tamil Nadu"),
+    "mysuru": (12.2958, 76.6394, "Mysuru", "Mysuru", "Karnataka"),
+    "vadodara": (22.3072, 73.1812, "Vadodara", "Vadodara", "Gujarat"),
+    "ludhiana": (30.9010, 75.8573, "Ludhiana", "Ludhiana", "Punjab"),
+    "amritsar": (31.6340, 74.8723, "Amritsar", "Amritsar", "Punjab"),
+    "raipur": (21.2514, 81.6296, "Raipur", "Raipur", "Chhattisgarh"),
+    "dehradun": (30.3165, 78.0322, "Dehradun", "Dehradun", "Uttarakhand"),
+    "shimla": (31.1048, 77.1734, "Shimla", "Shimla", "Himachal Pradesh"),
+    "srinagar": (34.0837, 74.7973, "Srinagar", "Srinagar", "Jammu & Kashmir"),
+    "jodhpur": (26.2389, 73.0243, "Jodhpur", "Jodhpur", "Rajasthan"),
+    "puri": (19.8135, 85.8312, "Puri", "Puri", "Odisha"),
+    "dimapur": (25.9015, 93.7274, "Dimapur", "Dimapur", "Nagaland"),
+}
+
+for _slug, (_lat, _lon, _name, _dist, _state) in _EXTRA_ANCHORS.items():
+    ANCHORS.setdefault(_slug, GeoPoint(lat=_lat, lon=_lon, name=_name, district=_dist, state=_state))
+del _slug, _lat, _lon, _name, _dist, _state
+
 SCENARIOS: dict[str, dict] = {
     "clear": {"aqi": 58, "uv": 6, "precip": 0, "rain_prob": 12, "wind": 8, "temp": 26},
     "clean_air_morning": {"aqi": 38, "uv": 3, "precip": 0, "rain_prob": 5, "wind": 6, "temp": 21},
@@ -130,8 +166,33 @@ def scenario_for(city: str, default: str = "clear") -> str:
         "mumbai": "rainy_commute",
         "chennai": "beach_day",
         "kochi": "cyclone",
+        "kerala_coast": "cyclone",
         "punjab": "frost_night",
         "chandigarh": "frost_night",
+        "bengaluru": "heatwave",
+        "kolkata": "clean_air_morning",
+        "patna": "aqi_spike",
+        "lucknow": "aqi_spike",
+        "jaipur": "heatwave",
+        "hyderabad": "heatwave",
+        "ahmedabad": "heatwave",
+        "surat": "rainy_commute",
+        "bhopal": "heatwave",
+        "indore": "heatwave",
+        "nagpur": "heatwave",
+        "guwahati": "rainy_commute",
+        "bhubaneswar": "cyclone",
+        "trivandrum": "beach_day",
+        "visakhapatnam": "cyclone",
+        "agra": "aqi_spike",
+        "kanpur": "aqi_spike",
+        "vadodara": "heatwave",
+        "ludhiana": "frost_night",
+        "amritsar": "frost_night",
+        "srinagar": "frost_night",
+        "jodhpur": "heatwave",
+        "puri": "beach_day",
+        "dimapur": "rainy_commute",
     }
     return table.get((city or "").strip().lower(), default)
 

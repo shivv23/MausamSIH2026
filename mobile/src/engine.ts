@@ -139,9 +139,90 @@ export const CITIES: City[] = [
   { key: 'chennai', name: 'Chennai', nameHi: 'चेन्नई', state: 'Tamil Nadu', coastal: true, farm: false, lat: 13.0827, lon: 80.2707, defaultScenario: 'beach_day', sunrise: '06:05', sunset: '18:04' },
   { key: 'kochi', name: 'Kochi', nameHi: 'कोच्चि', state: 'Kerala', coastal: true, farm: false, lat: 9.9312, lon: 76.2673, defaultScenario: 'cyclone', sunrise: '06:28', sunset: '18:31' },
   { key: 'chandigarh', name: 'Chandigarh', nameHi: 'चंडीगढ़', state: 'Punjab', coastal: false, farm: true, lat: 30.7333, lon: 76.7794, defaultScenario: 'frost_night', sunrise: '07:02', sunset: '17:38' },
-  { key: 'kolkata', name: 'Kolkata', nameHi: 'कोलकाता', state: 'West Bengal', coastal: false, farm: true, lat: 22.5726, lon: 88.3639, defaultScenario: 'clean_air_morning', sunrise: '05:58', sunset: '17:09' },
+  { key: 'kolkata', name: 'Kolkata', nameHi: 'कोलकाता', state: 'West Bengal', coastal: true, farm: true, lat: 22.5726, lon: 88.3639, defaultScenario: 'clean_air_morning', sunrise: '05:58', sunset: '17:09' },
   { key: 'bengaluru', name: 'Bengaluru', nameHi: 'बेंगलुरु', state: 'Karnataka', coastal: false, farm: false, lat: 12.9716, lon: 77.5946, defaultScenario: 'heatwave', sunrise: '06:22', sunset: '18:18' },
+  { key: 'patna', name: 'Patna', nameHi: 'पटना', state: 'Bihar', coastal: false, farm: false, lat: 25.5941, lon: 85.1376, defaultScenario: 'aqi_spike', sunrise: '06:05', sunset: '17:36' },
+  { key: 'lucknow', name: 'Lucknow', nameHi: 'लखनऊ', state: 'Uttar Pradesh', coastal: false, farm: false, lat: 26.8467, lon: 80.9462, defaultScenario: 'aqi_spike', sunrise: '06:12', sunset: '17:41' },
+  { key: 'jaipur', name: 'Jaipur', nameHi: 'जयपुर', state: 'Rajasthan', coastal: false, farm: false, lat: 26.9124, lon: 75.7873, defaultScenario: 'heatwave', sunrise: '06:40', sunset: '18:10' },
+  { key: 'hyderabad', name: 'Hyderabad', nameHi: 'हैदराबाद', state: 'Telangana', coastal: false, farm: false, lat: 17.3850, lon: 78.4867, defaultScenario: 'heatwave', sunrise: '06:14', sunset: '18:06' },
+  { key: 'ahmedabad', name: 'Ahmedabad', nameHi: 'अहमदाबाद', state: 'Gujarat', coastal: false, farm: false, lat: 23.0225, lon: 72.5714, defaultScenario: 'heatwave', sunrise: '06:34', sunset: '18:29' },
+  { key: 'surat', name: 'Surat', nameHi: 'सूरत', state: 'Gujarat', coastal: true, farm: false, lat: 21.1702, lon: 72.8311, defaultScenario: 'rainy_commute', sunrise: '06:31', sunset: '18:34' },
+  { key: 'bhopal', name: 'Bhopal', nameHi: 'भोपाल', state: 'Madhya Pradesh', coastal: false, farm: false, lat: 23.2599, lon: 77.4126, defaultScenario: 'heatwave', sunrise: '06:23', sunset: '18:07' },
+  { key: 'indore', name: 'Indore', nameHi: 'इंदौर', state: 'Madhya Pradesh', coastal: false, farm: false, lat: 22.7196, lon: 75.8577, defaultScenario: 'heatwave', sunrise: '06:26', sunset: '18:10' },
+  { key: 'nagpur', name: 'Nagpur', nameHi: 'नागपुर', state: 'Maharashtra', coastal: false, farm: false, lat: 21.1458, lon: 79.0882, defaultScenario: 'heatwave', sunrise: '06:20', sunset: '18:10' },
+  { key: 'guwahati', name: 'Guwahati', nameHi: 'गुवाहाटी', state: 'Assam', coastal: false, farm: false, lat: 26.1445, lon: 91.7362, defaultScenario: 'rainy_commute', sunrise: '05:44', sunset: '17:10' },
+  { key: 'ranchi', name: 'Ranchi', nameHi: 'रांची', state: 'Jharkhand', coastal: false, farm: false, lat: 23.3441, lon: 85.3096, defaultScenario: 'clear', sunrise: '05:58', sunset: '17:35' },
+  { key: 'bhubaneswar', name: 'Bhubaneswar', nameHi: 'भुवनेश्वर', state: 'Odisha', coastal: false, farm: false, lat: 20.2961, lon: 85.8245, defaultScenario: 'cyclone', sunrise: '05:52', sunset: '17:35' },
+  { key: 'trivandrum', name: 'Thiruvananthapuram', nameHi: 'तिरुवनंतपुरम', state: 'Kerala', coastal: true, farm: false, lat: 8.5241, lon: 76.9366, defaultScenario: 'beach_day', sunrise: '06:18', sunset: '18:28' },
+  { key: 'visakhapatnam', name: 'Visakhapatnam', nameHi: 'विशाखापत्तनम', state: 'Andhra Pradesh', coastal: true, farm: false, lat: 17.6868, lon: 83.2185, defaultScenario: 'cyclone', sunrise: '05:56', sunset: '17:47' },
+  { key: 'varanasi', name: 'Varanasi', nameHi: 'वाराणसी', state: 'Uttar Pradesh', coastal: false, farm: false, lat: 25.3176, lon: 82.9739, defaultScenario: 'clear', sunrise: '06:12', sunset: '17:41' },
+  { key: 'agra', name: 'Agra', nameHi: 'आगरा', state: 'Uttar Pradesh', coastal: false, farm: false, lat: 27.1767, lon: 78.0081, defaultScenario: 'aqi_spike', sunrise: '06:26', sunset: '17:55' },
+  { key: 'kanpur', name: 'Kanpur', nameHi: 'कानपुर', state: 'Uttar Pradesh', coastal: false, farm: false, lat: 26.4499, lon: 80.3319, defaultScenario: 'aqi_spike', sunrise: '06:15', sunset: '17:42' },
+  { key: 'coimbatore', name: 'Coimbatore', nameHi: 'कोयंबटूर', state: 'Tamil Nadu', coastal: false, farm: false, lat: 11.0168, lon: 76.9558, defaultScenario: 'clear', sunrise: '06:17', sunset: '18:12' },
+  { key: 'mysuru', name: 'Mysuru', nameHi: 'मैसूरु', state: 'Karnataka', coastal: false, farm: false, lat: 12.2958, lon: 76.6394, defaultScenario: 'clear', sunrise: '06:18', sunset: '18:16' },
+  { key: 'vadodara', name: 'Vadodara', nameHi: 'वडोदरा', state: 'Gujarat', coastal: false, farm: false, lat: 22.3072, lon: 73.1812, defaultScenario: 'heatwave', sunrise: '06:30', sunset: '18:25' },
+  { key: 'ludhiana', name: 'Ludhiana', nameHi: 'लुधियाना', state: 'Punjab', coastal: false, farm: true, lat: 30.9010, lon: 75.8573, defaultScenario: 'frost_night', sunrise: '07:00', sunset: '17:40' },
+  { key: 'amritsar', name: 'Amritsar', nameHi: 'अमृतसर', state: 'Punjab', coastal: false, farm: true, lat: 31.6340, lon: 74.8723, defaultScenario: 'frost_night', sunrise: '07:02', sunset: '17:38' },
+  { key: 'raipur', name: 'Raipur', nameHi: 'रायपुर', state: 'Chhattisgarh', coastal: false, farm: false, lat: 21.2514, lon: 81.6296, defaultScenario: 'clear', sunrise: '06:07', sunset: '17:52' },
+  { key: 'dehradun', name: 'Dehradun', nameHi: 'देहरादून', state: 'Uttarakhand', coastal: false, farm: false, lat: 30.3165, lon: 78.0322, defaultScenario: 'clear', sunrise: '06:21', sunset: '17:52' },
+  { key: 'shimla', name: 'Shimla', nameHi: 'शिमला', state: 'Himachal Pradesh', coastal: false, farm: false, lat: 31.1048, lon: 77.1734, defaultScenario: 'clear', sunrise: '06:28', sunset: '17:55' },
+  { key: 'srinagar', name: 'Srinagar', nameHi: 'श्रीनगर', state: 'Jammu & Kashmir', coastal: false, farm: false, lat: 34.0837, lon: 74.7973, defaultScenario: 'frost_night', sunrise: '06:26', sunset: '17:36' },
+  { key: 'jodhpur', name: 'Jodhpur', nameHi: 'जोधपुर', state: 'Rajasthan', coastal: false, farm: false, lat: 26.2389, lon: 73.0243, defaultScenario: 'heatwave', sunrise: '06:44', sunset: '18:17' },
+  { key: 'puri', name: 'Puri', nameHi: 'पुरी', state: 'Odisha', coastal: true, farm: false, lat: 19.8135, lon: 85.8312, defaultScenario: 'beach_day', sunrise: '05:51', sunset: '17:34' },
+  { key: 'dimapur', name: 'Dimapur', nameHi: 'दीमापुर', state: 'Nagaland', coastal: false, farm: false, lat: 25.9015, lon: 93.7274, defaultScenario: 'rainy_commute', sunrise: '05:39', sunset: '17:05' },
 ];
+
+/**
+ * Runtime-registered cities, resolved live (geocoding) during onboarding so
+ * every Indian city works, not just the curated list above.
+ */
+export const RUNTIME_CITIES = new Map<string, City>();
+
+export function registerCity(c: City): void {
+  if (c && c.key) RUNTIME_CITIES.set(c.key, c);
+}
+
+export function registerCities(cs: City[] | undefined | null): void {
+  if (!Array.isArray(cs)) return;
+  for (const c of cs) registerCity(c);
+}
+
+/** Resolve a city key against the curated list then the runtime registry. */
+export function cityByKey(key?: string | null): City | undefined {
+  if (!key) return undefined;
+  return CITIES.find((c) => c.key === key) ?? RUNTIME_CITIES.get(key);
+}
+
+const CITY_ALIASES: Record<string, string> = {
+  'new delhi': 'delhi', 'newdelhi': 'delhi', 'bangalore': 'bengaluru', 'bengalooru': 'bengaluru',
+  'calcutta': 'kolkata', 'madras': 'chennai', 'bombay': 'mumbai', 'punya': 'pune',
+  'trivandrum': 'trivandrum', 'tiruvi': 'trivandrum', 'thiruvananthapuram': 'trivandrum',
+  'kakinada': 'visakhapatnam', 'vishakapatnam': 'visakhapatnam', 'vizag': 'visakhapatnam',
+  'jabalpur': 'indore', 'gurgaon': 'delhi', 'gurugram': 'delhi', 'noida': 'delhi', 'faridabad': 'delhi',
+  'howrah': 'kolkata', 'secunderabad': 'hyderabad', 'mangalore': 'bengaluru', 'mangaluru': 'bengaluru',
+};
+
+/** Loose, accent/space/case-insensitive matching so "patna", "Patna, Bihar" and
+ *  "new delhi" all resolve to a curated entry. Returns undefined when unknown. */
+export function matchBuiltinCity(raw: string): City | undefined {
+  const q = (raw || '').trim().toLowerCase().replace(/[^a-z0-9&\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!q) return undefined;
+  if (CITY_ALIASES[q]) { const k = CITY_ALIASES[q]; return CITIES.find((c) => c.key === k); }
+  const exactName = CITIES.find((c) => c.name.toLowerCase() === q || c.key === q);
+  if (exactName) return exactName;
+  const firstWord = q.split(' ')[0];
+  const byWord = CITIES.find((c) => c.name.toLowerCase() === firstWord || c.key === firstWord);
+  if (byWord) return byWord;
+  return CITIES.find((c) => q.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(q));
+}
+
+/** Suggestions for the onboarding picker (curated + stored runtime cities). */
+export function suggestCities(raw: string): City[] {
+  const q = (raw || '').trim().toLowerCase();
+  if (!q) return CITIES.slice(0, 8);
+  const hits = CITIES.filter((c) => c.name.toLowerCase().includes(q) || c.key.includes(q));
+  return (hits.length ? hits : CITIES.slice(0, 8)).slice(0, 8);
+}
 
 export const SCENARIOS: ScenarioDef[] = [
   { key: 'clear', label: 'Clear day', labelHi: 'साफ़ दिन', emoji: '☀️', condition: 'sunny', desc: 'Baseline — everything favourable', params: { aqi: 58, uv: 6, precip: 0, rainProb: 12, wind: 8, temp: 26, humidity: 48, pollen: 4 } },
@@ -793,7 +874,7 @@ export function normalizeUser(u: Partial<UserProfile> | undefined | null): UserP
 }
 
 export function buildHomepage(o: BuildOptions): Homepage {
-  const city = CITIES.find((c) => c.key === o.cityKey) ?? CITIES[0];
+  const city = cityByKey(o.cityKey) ?? CITIES[0];
   const useLive = o.scenarioKey === 'auto' && !!o.live;
   const scenario = useLive
     ? SCENARIOS.find((s) => s.key === 'clear')!

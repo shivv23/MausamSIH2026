@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
-import type { Activity, ActivityType, PersonaKey, UserProfile, Lang } from '../engine';
-import { CITIES, CONDITIONS, PERSONAS } from '../engine';
+import type { Activity, ActivityType, PersonaKey, UserProfile, Lang, City } from '../engine';
+import { CITIES, CONDITIONS, PERSONAS, matchBuiltinCity, suggestCities, registerCity } from '../engine';
 import { t } from '../i18n';
 import { colors } from '../theme';
 import { saveConsent } from '../services/db';
+import { resolveCity, resolveReverseCity, saveRuntimeCity } from '../geocode';
 
 interface Props {
   lang: Lang;
@@ -35,6 +36,8 @@ export default function Onboarding({ lang, onDone, fixedId }: Props) {
   const [conditions, setConditions] = useState<string[]>([]);
   const [consent, setConsent] = useState<Consent>('both');
   const [detecting, setDetecting] = useState(false);
+  const [resolving, setResolving] = useState(false);
+  const [suggestions, setSuggestions] = useState<City[]>([]);
 
   /** One-shot, consent-first city detection. Falls back to manual entry on
    * any denial/error; never tracks location afterwards. */
@@ -59,8 +62,17 @@ export default function Onboarding({ lang, onDone, fixedId }: Props) {
         if (d < best) { best = d; nearest = c; }
       }
       if (best > 350) {
-        // outside India's coverage → keep manual, tell the user clearly
-        Alert.alert(t(lang, 'ob_detect_city'), t(lang, 'ob_detect_fail'));
+        // Outside our curated coverage → try live reverse geocoding so any
+        // Indian town still works.
+        const posCity = await resolveReverseCity(latitude, longitude);
+        if (posCity) {
+          registerCity(posCity);
+          await saveRuntimeCity(posCity);
+          setCity(posCity.name);
+          Alert.alert(t(lang, 'ob_detect_city'), t(lang, 'ob_detect_nearby').replace('{city}', L(lang, posCity.name, posCity.nameHi)));
+        } else {
+          Alert.alert(t(lang, 'ob_detect_city'), t(lang, 'ob_detect_fail'));
+        }
         return;
       }
       setCity(nearest.name);
@@ -97,15 +109,33 @@ export default function Onboarding({ lang, onDone, fixedId }: Props) {
     setConditions((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
   };
 
-  const finish = () => {
+  const finish = async () => {
     if (selected.length === 0) {
       Alert.alert(t(lang, 'ob_persona_title'), t(lang, 'ob_persona_sub'));
       return;
     }
-    const cityObj = CITIES.find((c) => c.name.toLowerCase() === city.trim().toLowerCase() || c.key === city.trim().toLowerCase());
-    if (!cityObj) {
+    const raw = city.trim();
+    if (!raw) {
       Alert.alert(t(lang, 'ob_city'), t(lang, 'ob_city_required'));
       return;
+    }
+    let cityObj = matchBuiltinCity(raw);
+    if (!cityObj) {
+      setResolving(true);
+      try {
+        const found = await resolveCity(raw);
+        if (!found) {
+          Alert.alert(t(lang, 'ob_city'), t(lang, 'ob_city_notfound'));
+          return;
+        }
+        cityObj = found;
+        registerCity(found);
+        await saveRuntimeCity(found);
+        setCity(found.name);
+        setSuggestions([]);
+      } finally {
+        setResolving(false);
+      }
     }
     const cityKey = cityObj.key;
     const isHi = lang === 'hi';
@@ -167,11 +197,20 @@ export default function Onboarding({ lang, onDone, fixedId }: Props) {
 
         <Text style={styles.fieldLabel}>{t(lang, 'ob_city')}</Text>
         <View style={styles.cityRow}>
-          <TextInput testID="city-input" style={[styles.input, styles.cityInput]} placeholder={t(lang, 'ob_city_ph')} placeholderTextColor={colors.textSoft} value={city} onChangeText={setCity} autoCapitalize="none" />
+          <TextInput testID="city-input" style={[styles.input, styles.cityInput]} placeholder={t(lang, 'ob_city_ph')} placeholderTextColor={colors.textSoft} value={city} onChangeText={(v) => { setCity(v); if (v.trim()) setSuggestions(suggestCities(v).slice(0, 6)); else setSuggestions([]); }} autoCapitalize="none" />
           <TouchableOpacity style={[styles.detectBtn, detecting && styles.detectBtnDisabled]} disabled={detecting} onPress={detectCity}>
             <Text style={styles.detectText}>{detecting ? t(lang, 'ob_detect_busy') : t(lang, 'ob_detect_city')}</Text>
           </TouchableOpacity>
         </View>
+        {suggestions.length > 0 && (
+          <View style={styles.chipWrap}>
+            {suggestions.map((s) => (
+              <TouchableOpacity key={s.key} style={[styles.condChip, { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }]} onPress={() => { setCity(s.name); setSuggestions([]); }}>
+                <Text style={[styles.condText, { color: '#047857' }]}>{s.name}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
 
         <Text style={styles.fieldLabel}>{t(lang, 'ob_conditions')}</Text>
         <View style={styles.chipWrap}>
@@ -209,8 +248,8 @@ export default function Onboarding({ lang, onDone, fixedId }: Props) {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={[styles.cta, consent === 'none' && styles.ctaMuted]} onPress={finish}>
-          <Text style={styles.ctaText}>{t(lang, 'privacy_accept')} →</Text>
+        <TouchableOpacity style={[styles.cta, (consent === 'none' || resolving) && styles.ctaMuted]} disabled={resolving} onPress={finish}>
+          <Text style={styles.ctaText}>{resolving ? `${t(lang, 'ob_city_resolving')}…` : `${t(lang, 'privacy_accept')} →`}</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

@@ -2,10 +2,11 @@ import { Platform } from 'react-native';
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import type { UserProfile } from '../engine';
-import { CITIES, buildHomepage } from '../engine';
+import { buildHomepage, cityByKey } from '../engine';
 import { fetchLiveWeather } from '../live';
 import { kvGetJson, kvSetJson } from './db';
 import { saveHomepageToOfflineCache } from './offlineCache';
+import { loadRuntimeCities } from '../geocode';
 
 const PROFILE_KEY = '@mausam/profile';
 const LIVE_KEY = '@mausam/live';
@@ -21,8 +22,9 @@ TaskManager.defineTask(BACKGROUND_SYNC_TASK, async () => {
   try {
     const profile = await kvGetJson<UserProfile>(PROFILE_KEY);
     if (!profile) return BackgroundTask.BackgroundTaskResult.Failed;
+    await loadRuntimeCities();
     const cityKey = profile.city || 'pune';
-    const city = CITIES.find((c) => c.key === cityKey);
+    const city = cityByKey(cityKey);
     if (!city) return BackgroundTask.BackgroundTaskResult.Success;
 
     const live = await fetchLiveWeather(city.lat, city.lon, new Date());
