@@ -16,10 +16,11 @@ Last verified: 2026-10-18.
 
 ## Database
 
+- Primary DB: **Neon free Postgres** (project `mausam`, US West Oregon, PG 18), set as `DATABASE_URL` on Render — no expiry. Use the **direct** endpoint (not `-pooler`) so asyncpg prepared statements work.
+- Neon free compute auto-suspends after ~5 min idle; the keep-alive `/health` pings wake it (~1 s on first query).
 - `DATABASE_URL` (Render env var) is the single source of truth for the backend connection; alembic migrations run automatically at container start.
-- The migration installs PostGIS (`CREATE EXTENSION IF NOT EXISTS postgis`) — the target Postgres must allow it (Render does; Neon does).
-- **Render free Postgres expires 30 days after creation** (`expiresAt` via Render API), then a 14-day grace, then the DB and all data are deleted. Render free has no backups.
-- Back up all tables before any DB change (asyncpg/pg_dump export of the `public` schema).
+- The migration installs PostGIS (`CREATE EXTENSION IF NOT EXISTS postgis`) — Render and Neon both allow it.
+- The old Render free DB expires 30 days after creation (2026-10-21 here), then a 14-day grace, then data deleted. Render free has no backups — keep an external data dump before any DB change (asyncpg/pg_dump export of the `public` schema).
 
 ## Re-deploy playbooks
 
