@@ -10,10 +10,10 @@ Last verified: 2026-11-30. Target: all links operational through January 2027 (j
 
 ## Keep-awake (two independent layers)
 
-- **Primary (authoritative):** Cloudflare Worker `mausam-keepawake` — cron `*/10 * * * *`, pings `/health`. No expiry, no inactivity rule; runs indefinitely.
-- **Redundant:** GitHub Actions `.github/workflows/keep-awake.yml` — cron `*/5 * * * *`, pings `/health`. GitHub auto-disables scheduled workflows after 60 days of repo inactivity, so `.github/workflows/repo-heartbeat.yml` pushes a weekly commit to the dedicated `mausam-heartbeat` branch (no backend redeploy) to keep the repo active through January 2027. If it is ever disabled anyway, the CF Worker alone keeps the service awake.
-- Purpose: the Render free web service spins down after 15 min idle; the pings prevent cold starts.
-- Render free quota: **750 instance-hours per workspace per month**. Keeping the service awake 24/7 uses at most ~744 h in a 31-day month — under the cap, but little headroom; if usage alerts appear, add a short nightly no-ping window in the Worker (cold starts only in that window).
+- **Primary (authoritative):** Cloudflare Worker `mausam-keepawake` — cron `*/10 * * * *`, pings `/health`, except during a deliberate nightly pause **16:00–23:00 UTC (21:30–04:30 IST)**. No expiry, no inactivity rule; runs indefinitely.
+- **Redundant:** GitHub Actions `.github/workflows/keep-awake.yml` — cron `*/5 0-15,23 * * *` (same nightly pause). GitHub auto-disables scheduled workflows after 60 days of repo inactivity, so `.github/workflows/repo-heartbeat.yml` pushes a weekly commit to the dedicated `mausam-heartbeat` branch (no backend redeploy) and re-enables `keep-awake.yml` via the Actions API every Monday. If both GHA layers ever fail, the CF Worker alone keeps the service awake.
+- Purpose: the Render free web service spins down after 15 min idle; pings prevent cold starts during demo hours. In the nightly pause it spins down and the first request after 23:00 UTC takes ~1 minute (Render shows a loading page).
+- **Render free quota: 750 instance-hours per WORKSPACE per month, shared by all free services** (this workspace has 9 services). 24/7 uptime would spend ~744 h and leave almost no room for the other services; if the workspace runs out, Render suspends *all* free web services until the next month. The nightly pause reduces our usage to ~527 h/month, leaving ~223 h of headroom. Check https://dashboard.render.com/billing#included-usage monthly.
 
 ## Database
 
@@ -22,7 +22,7 @@ Last verified: 2026-11-30. Target: all links operational through January 2027 (j
 - `/health` does **not** query the database (it reads a cached startup probe flag), so the 10-min keep-alive pings do not wake Neon or consume its CU-hour allowance. Only real traffic (logins/profile sync) does.
 - `DATABASE_URL` (Render env var) is the single source of truth for the backend connection; alembic migrations run automatically at container start.
 - The migration installs PostGIS (`CREATE EXTENSION IF NOT EXISTS postgis`) — Render and Neon both allow it.
-- The old Render free DB expires 30 days after creation (2026-10-21 here), then a 14-day grace, then data deleted. Render free has no backups — keep an external data dump before any DB change (asyncpg/pg_dump export of the `public` schema).
+- The old Render free DB expired 2026-10-21 and is no longer used. Render free has no backups — the pre-migration data dump is at `D:\MausamBackups\mausam_backup_2026-10-18.sql` (verified SHA-256), keep an external dump before any DB change.
 
 ## Re-deploy playbooks
 
@@ -30,7 +30,7 @@ Last verified: 2026-11-30. Target: all links operational through January 2027 (j
   `npx expo export --platform web --output-dir dist --clear` and
   `npx wrangler pages deploy dist --project-name mausam --branch main`
   (must be `--branch main` — `--branch production` only updates a preview alias; set `CLOUDFLARE_API_TOKEN`).
-- Backend: push to `main` (auto-deploy), or `POST /v1/services/<id>/deploys` with a Render PAT, then poll deploy status.
+- Backend: push to `main` (auto-deploy is configured), or `POST /v1/services/<id>/deploys` with a Render PAT, then poll deploy status. The last few docs-only pushes did **not** create a Render deploy, so after any real backend change confirm a new deploy appears; if not, trigger it with the API.
 - Android release: JDK 17 required (`org.gradle.java.installations.paths` in `android/gradle.properties`, machine-local, not committed), then `gradlew assembleRelease` and
   `gh release upload v2.0.0-demo <apk> --clobber`.
 

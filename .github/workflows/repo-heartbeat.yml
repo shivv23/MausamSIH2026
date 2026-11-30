@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   heartbeat:
@@ -29,3 +30,10 @@ jobs:
           git add -f HEARTBEAT.txt
           git commit -m "chore: weekly repo heartbeat"
           git push --force origin mausam-heartbeat
+
+      # GitHub may still auto-disable scheduled workflows; turn keep-awake back
+      # on weekly so the redundant layer survives even if that happens.
+      - name: Ensure keep-awake workflow is enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/keep-awake.yml/enable"

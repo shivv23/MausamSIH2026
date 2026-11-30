@@ -1,8 +1,10 @@
 name: keep-awake
 
 on:
+  # Pause 16:00-23:00 UTC (21:30-04:30 IST). Render's 750 free instance-hours
+  # are shared by every free service in the workspace; this leaves headroom.
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/5 0-15,23 * * *"
   workflow_dispatch:
 
 jobs:
