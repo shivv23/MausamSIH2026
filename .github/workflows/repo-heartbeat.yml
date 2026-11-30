@@ -1,0 +1,31 @@
+name: Repo heartbeat
+
+# GitHub auto-disables scheduled workflows in public repos after 60 days with
+# no repository activity. A weekly push to a dedicated branch keeps the repo
+# active (and keeps keep-awake.yml enabled) without redeploying the backend.
+# The Cloudflare Worker remains the primary, indefinite keep-awake layer.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Push heartbeat branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan mausam-heartbeat
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          printf 'last heartbeat: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > HEARTBEAT.txt
+          git add -f HEARTBEAT.txt
+          git commit -m "chore: weekly repo heartbeat"
+          git push --force origin mausam-heartbeat
